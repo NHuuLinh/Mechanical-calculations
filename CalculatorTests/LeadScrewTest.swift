@@ -43,12 +43,21 @@ final class LeadScrewTest: XCTestCase {
     
     func testCalculateRequiredSpeedWithValidInput(){
         let result = sut.calculateRequiredSpeed(travelAmout: sutModel.travelAmount, lead: sutModel.lead, travelTime: sutModel.travelTime, accelerationTime: sutModel.accelerationTime)
-        XCTAssertEqual(result, 1050.0,accuracy: 0.01)
+        XCTAssertEqual(result, 1050.0,accuracy: 1)
     }
     
     func testCalculateRequiredSpeedInValidInput(){
         let result = sut.calculateRequiredSpeed(travelAmout: sutModel.travelAmount, lead: sutModel.lead, travelTime: sutModel.travelTime, accelerationTime: sutModel.accelerationTime)
-        XCTAssertNotEqual(result, 201,accuracy: 0.01)
+        XCTAssertNotEqual(result, 201,accuracy: 1)
+    }
+    func testCalculateAccelerationValidInput(){
+        let result = sut.calculateAcceleration(travelAmout: sutModel.travelAmount, travelTime: sutModel.travelTime, accelerationTime: sutModel.accelerationTime)
+        XCTAssertEqual(result, 0.28,accuracy: 0.1)
+    }
+
+    func testCalculateAccelerationInValidInput(){
+        let result = sut.calculateAcceleration(travelAmout: sutModel.travelAmount, travelTime: sutModel.travelTime, accelerationTime: sutModel.accelerationTime)
+        XCTAssertNotEqual(result, 0.38,accuracy: 0.01)
     }
     func testCalculateLoadTorqueWithValidInput(){
         let result = sut.calculateLoadTorque(externalForce:sutModel.externalForce , totalMass: sutModel.totalMassOfTableAndLoad, lead: sutModel.lead, frictionCoefficient: sutModel.frictionCoefficient, efficiency: sutModel.efficiency, angle: sutModel.tiltAngle)

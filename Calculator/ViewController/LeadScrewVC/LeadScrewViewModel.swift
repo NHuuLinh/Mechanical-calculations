@@ -14,13 +14,12 @@ final class LeadScrewViewModel {
     @Published var safetyFactor: Double = 1.5
     private var dataChanged : ScrewCalculateChanged?
 
-
     // MARK: - Output (View subscribe)
     @Published private(set) var isCalculateEnabled = false
     @Published private(set) var result: ScrewCalculateResult?
     @Published private(set) var errorMessage: String?
 
-    private let g = 9.807
+    private let g : Double = 9.807
     private var cancellables = Set<AnyCancellable>()
     
     init(dataInpute: ScrewCalculateInput = ScrewCalculateInput(), dataChanged: ScrewCalculateChanged? = nil) {
@@ -30,11 +29,11 @@ final class LeadScrewViewModel {
             }
             .removeDuplicates()
             .assign(to: &$isCalculateEnabled)
-        $isCalculateEnabled
-            .sink { value in
-                print("value :\(value)")
-            }
-            .store(in: &cancellables)
+//        $isCalculateEnabled
+//            .sink { value in
+//                print("value :\(value)")
+//            }
+//            .store(in: &cancellables)
     }
     
     private static func allFieldsValid(_ input: ScrewCalculateInput) -> Bool {
@@ -54,8 +53,8 @@ final class LeadScrewViewModel {
         ]
         return fields.allSatisfy {
             let trimmed = $0.trimmingCharacters(in: .whitespacesAndNewlines)
-            print("\(!trimmed.isEmpty)")
-            print("\(Double(trimmed) ?? 1.2)")
+//            print("\(!trimmed.isEmpty)")
+//            print("\(Double(trimmed) ?? 1.2)")
             let valid = !trimmed.isEmpty && Double(trimmed) != nil
             return valid
         }
@@ -109,8 +108,11 @@ final class LeadScrewViewModel {
     func calculateRequiredSpeed(travelAmout:Double, lead: Double,travelTime: Double, accelerationTime: Double) -> Double{
         
         let time = travelTime - accelerationTime - accelerationTime
-        let velocity = travelAmout / time
+        
+        let velocity = travelAmout / ((accelerationTime/2) + time + (accelerationTime/2) )
+        
         let vm = velocity * ( 60/lead)
+        
         return vm
         
     }
@@ -121,8 +123,13 @@ final class LeadScrewViewModel {
         travelTime t: Double,
         accelerationTime t1: Double
     ) -> Double {
-        
-        let a = (S * 1e-3) / (t1 * (t-t1))
+        let time = t-t1-t1
+        let velocity = (S.meter) / ((t1/2) + time + (t1/2) )
+        print("velocity: \(velocity)")
+
+        let a = (velocity / t1)
+        print("a: \(a)")
+
         return a
         
     }
@@ -141,9 +148,8 @@ final class LeadScrewViewModel {
         let F = FA + (m * g * (sin(a) + (μ * cos(a))) )
         let F0 = F / preLoad
         // 3. Tính mô-men xoắn tải (TL) - Đổi PB từ mm sang mét (PB * 10^-3)
-        let leadInMeters = PB * 1e-3
-        let mainTorque = (F * leadInMeters) / (2 * Double.pi * η)
-        let nutTorque = (μ * F0 * leadInMeters) / (2 * Double.pi)
+        let mainTorque = (F * PB.meter) / (2 * Double.pi * η)
+        let nutTorque = (μ * F0 * PB.meter) / (2 * Double.pi)
         return mainTorque + nutTorque
         
     }
@@ -164,7 +170,7 @@ final class LeadScrewViewModel {
         safeFactor : Double
     ) -> Double {
         
-        let requiredTorque = (tl + ta) * 2
+        let requiredTorque = (tl + ta) * safetyFactor
         return requiredTorque
     }
     

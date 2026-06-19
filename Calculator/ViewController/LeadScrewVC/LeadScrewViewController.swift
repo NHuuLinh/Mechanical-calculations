@@ -62,7 +62,6 @@ class LeadScrewViewController: UIViewController {
             .receive(on: DispatchQueue.main)
             .assign(to: \.isEnabled, on: caculateBtn)
             .store(in: &cancellables)
-
         // Hiển thị kết quả khi có
         viewModel.$result
             .receive(on: DispatchQueue.main)
@@ -82,10 +81,10 @@ class LeadScrewViewController: UIViewController {
     }
     // MARK: - UI Helpers
     private func showResult(_ result: ScrewCalculateResult) {
-        inertiaOfLoadRessult.text = "\(result.inertiaOfLoad)"
-        momentOfLoadRessult.text = "\(result.momentOfLoad)"
-        motorSpeedRessult.text = "\(result.momentOfLoad)"
-        accelerationRessult.text = "\(result.acceleration)"
+        inertiaOfLoadRessult.text = String(format: "%.2e", result.inertiaOfLoad)
+        momentOfLoadRessult.text = String(format: "%.2e", result.momentOfLoad)
+        motorSpeedRessult.text = "\(result.speed.rounded())"
+        accelerationRessult.text = String(format: "%.2f", result.acceleration)
     }
 
     private func showError(_ message: String) {
